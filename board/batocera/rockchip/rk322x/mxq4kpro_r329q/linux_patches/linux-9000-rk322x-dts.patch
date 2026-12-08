@@ -1,20 +1,44 @@
---- a/arch/arm/boot/dts/rockchip/rk322x.dtsi
-+++ b/arch/arm/boot/dts/rockchip/rk322x.dtsi
-@@ -761,7 +761,11 @@
- 		clock-names = "biu", "ciu", "ciu-drive", "ciu-sample";
- 		fifo-depth = <0x100>;
- 		pinctrl-names = "default";
-+		bus-width = <4>;
-+		max-frequency = <50000000>;
- 		pinctrl-0 = <&sdmmc_clk &sdmmc_cmd &sdmmc_bus4>;
-+		resets = <&cru SRST_SDMMC>;
-+		reset-names = "reset";
- 		status = "disabled";
- 	};
- 
---- /dev/null
-+++ b/arch/arm/boot/dts/rockchip/rk322x-box-r329q-minimal.dtsi
-@@ -0,0 +1,403 @@
+diff -ruPN linux/arch/arm/boot/dts/rockchip/rk322x-box.dts linux-new/arch/arm/boot/dts/rockchip/rk322x-box.dts
+--- linux/arch/arm/boot/dts/rockchip/rk322x-box.dts	1970-01-01 01:00:00.000000000 +0100
++++ linux-new/arch/arm/boot/dts/rockchip/rk322x-box.dts	2024-05-15 19:16:05.179008715 +0200
+@@ -0,0 +1,32 @@
++// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
++
++/dts-v1/;
++
++#include "rk322x-box.dtsi"
++#include "rk322x-opp.dtsi"
++#include "rk322x-legacy.dtsi"
++
++/ {
++        model = "Generic rk322x tv box";
++        compatible = "rockchip,rk3228", "rockchip,rk322x-box";
++/*
++	leds {
++		compatible = "gpio-leds";
++
++		blue_led {
++			gpios = <&gpio3 RK_PC5 GPIO_ACTIVE_HIGH>;
++			default-state = "on";
++		};
++
++		red_led {
++                        gpios = <&gpio0 RK_PA1 GPIO_ACTIVE_HIGH>;
++                        default-state = "off";
++                        enable-state-shutdown;
++                };
++	};
++*/
++};
++
++&emmc {
++	max-frequency = <50000000>;
++};
+\ Manca newline alla fine del file
+diff -ruPN linux/arch/arm/boot/dts/rockchip/rk322x-box.dtsi linux-new/arch/arm/boot/dts/rockchip/rk322x-box.dtsi
+--- linux/arch/arm/boot/dts/rockchip/rk322x-box.dtsi	1970-01-01 01:00:00.000000000 +0100
++++ linux-new/arch/arm/boot/dts/rockchip/rk322x-box.dtsi	2024-05-15 19:14:46.332005414 +0200
+@@ -0,0 +1,461 @@
 +// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 +
 +#include <dt-bindings/input/input.h>
@@ -72,6 +96,26 @@
 +		reset-gpios = <&gpio2 RK_PD2 GPIO_ACTIVE_LOW>,
 +			      <&gpio2 RK_PD5 GPIO_ACTIVE_LOW>,
 +			      <&gpio2 RK_PD3 GPIO_ACTIVE_LOW>;
++	};
++
++	spdif_out: spdif-out {
++		status = "okay";
++		compatible = "linux,spdif-dit";
++		#sound-dai-cells = <0>;
++	};
++
++	spdif-sound {
++		status = "okay";
++		compatible = "simple-audio-card";
++		simple-audio-card,name = "SPDIF";
++
++		simple-audio-card,cpu {
++			sound-dai = <&spdif>;
++		};
++
++		simple-audio-card,codec {
++			sound-dai = <&spdif_out>;
++		};
 +	};
 +
 +	vcc_sys: vcc-sys-regulator {
@@ -173,18 +217,22 @@
 +
 +&cpu0 {
 +	cpu-supply = <&vdd_arm>;
++	clock-frequency = <1200000000>;
 +};
 +
 +&cpu1 {
 +	cpu-supply = <&vdd_arm>;
++	clock-frequency = <1200000000>;
 +};
 +
 +&cpu2 {
 +	cpu-supply = <&vdd_arm>;
++	clock-frequency = <1200000000>;
 +};
 +
 +&cpu3 {
 +	cpu-supply = <&vdd_arm>;
++	clock-frequency = <1200000000>;
 +};
 +
 +&cpu_alert0 {
@@ -213,6 +261,10 @@
 +			    <75000000>, <400000000>;
 +};
 +
++&crypto {
++	assigned-clocks = <&cru HCLK_M_CRYPTO>;
++	assigned-clock-rates = <200000000>;
++};
 +
 +&emmc {
 +	/delete-property/ pinctrl-names;
@@ -260,13 +312,25 @@
 +	status = "okay";
 +};
 +
++&hdmi_sound {
++	status = "okay";
++};
 +
 +&hdmi_phy {
 +	status = "okay";
 +};
 +
++&i2s0 {
++	status = "okay";
++};
 +
++&iep {
++	status = "okay";
++};
 +
++&iep_mmu {
++	status = "okay";
++};
 +
 +&io_domains {
 +	status = "okay";
@@ -311,6 +375,16 @@
 +	status = "okay";
 +};
 +
++&sdio {
++	cap-sd-highspeed;
++	cap-sdio-irq;
++	mmc-pwrseq = <&sdio_pwrseq>;
++	non-removable;
++	keep-power-in-suspend;
++	no-sd;
++	no-mmc;
++	status = "okay";
++};
 +
 +&sdmmc {
 +	cap-sd-highspeed;
@@ -319,6 +393,9 @@
 +	cd-debounce-delay-ms = <500>;
 +};
 +
++&spdif {
++	status = "okay";
++};
 +
 +&tsadc {
 +	rockchip,hw-tshut-mode = <0>;
@@ -370,6 +447,11 @@
 +	};
 +};
 +
++&uart1 {
++	pinctrl-names = "default";
++	pinctrl-0 = <&uart11_xfer &uart11_rts &uart11_cts>;
++	uart-has-rtscts;
++};
 +
 +&uart2 {
 +	dmas = <&pdma 6>, <&pdma 7>;
@@ -418,41 +500,225 @@
 +&vop_mmu {
 +	status = "okay";
 +};
---- /dev/null
-+++ b/arch/arm/boot/dts/rockchip/rk322x-box-mxq4kpro_r329q.dts
-@@ -0,0 +1,25 @@
+diff -ruPN linux/arch/arm/boot/dts/rockchip/rk322x-legacy.dtsi linux-new/arch/arm/boot/dts/rockchip/rk322x-legacy.dtsi
+--- linux/arch/arm/boot/dts/rockchip/rk322x-legacy.dtsi	1970-01-01 01:00:00.000000000 +0100
++++ linux-new/arch/arm/boot/dts/rockchip/rk322x-legacy.dtsi	2023-10-15 08:08:18.495034516 +0200
+@@ -0,0 +1,48 @@
 +// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 +
-+/dts-v1/;
-+#include "rk322x-box-r329q-minimal.dtsi"
-+
 +/ {
-+	model = "RK3228 MXQ4K with R329q board";
-+	compatible = "rockchip,rk322x-box-mxq4k_r329q", "rockchip,rk3228";
 +
-+	leds {
-+		compatible = "gpio-leds";
++	analog_sound: analog-sound {
++		compatible = "simple-audio-card";
++		simple-audio-card,format = "i2s";
++		simple-audio-card,mclk-fs = <256>;
++		simple-audio-card,name = "Analog";
 +
-+		blue_led {
-+			gpios = <&gpio3 RK_PC5 GPIO_ACTIVE_LOW>;
-+			default-state = "on";
++		simple-audio-card,cpu {
++			sound-dai = <&i2s1>;
 +		};
 +
-+		red_led {
-+			gpios = <&gpio1 RK_PA7 GPIO_ACTIVE_LOW>;
-+			default-state = "off";
-+			linux,default-trigger = "rc-feedback";
-+			enable-state-shutdown;
++		simple-audio-card,codec {
++			sound-dai = <&codec>;
++		};
++	};
++
++	nandc: nandc@30030000 {
++		compatible = "rockchip,rk-nandc";
++		reg = <0x30030000 0x4000>;
++		interrupts = <GIC_SPI 15 IRQ_TYPE_LEVEL_HIGH>;
++		nandc_id = <0>;
++		clocks = <&cru SCLK_NANDC>, <&cru HCLK_NANDC>;
++		clock-names = "clk_nandc", "hclk_nandc";
++		status = "disabled";
++	};
++
++};
++
++&codec {
++	#sound-dai-cells = <0>;
++	status = "okay";
++};
++
++&dmc {
++	logic-supply = <&vdd_log>;
++	status = "disabled";
++};
++
++&i2s1 {
++	status = "okay";
++};
++
++/*&nandc {
++	status = "okay";
++};*/
+diff -ruPN linux/arch/arm/boot/dts/rockchip/rk322x-opp.dtsi linux-new/arch/arm/boot/dts/rockchip/rk322x-opp.dtsi
+--- linux/arch/arm/boot/dts/rockchip/rk322x-opp.dtsi	1970-01-01 01:00:00.000000000 +0100
++++ linux-new/arch/arm/boot/dts/rockchip/rk322x-opp.dtsi	2024-07-10 16:39:49.606789179 +0200
+@@ -0,0 +1,166 @@
++// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
++
++/ {
++	/delete-node/ opp-table-0;
++
++	cpu0_opp_table: opp-table-0 {
++		compatible = "operating-points-v2";
++		opp-shared;
++		nvmem-cells = <&cpu_leakage>;
++		nvmem-cell-names = "cpu-leakage";
++
++		opp-408000000 {
++			opp-hz = /bits/ 64 <408000000>;
++			opp-microvolt = <975000 975000 1275000>;
++			clock-latency-ns = <40000>;
++			opp-microvolt-L0 = <975000 975000 1275000>;
++			opp-microvolt-L1 = <975000 975000 1275000>;
++			opp-suspend;
++		};
++		opp-600000000 {
++			opp-hz = /bits/ 64 <600000000>;
++			opp-microvolt = <1000000 1000000 1275000>;
++			clock-latency-ns = <40000>;
++			opp-microvolt-L0 = <1000000 1000000 1275000>;
++			opp-microvolt-L1 = <975000 975000 1275000>;
++		};
++		opp-696000000 {
++			opp-hz = /bits/ 64 <696000000>;
++			clock-latency-ns = <40000>;
++			opp-microvolt = <1000000 1000000 1275000>;
++			opp-microvolt-L0 = <1025000 1025000 1275000>;
++			opp-microvolt-L1 = <1000000 1000000 1275000>;
++		};
++		opp-816000000 {
++			opp-hz = /bits/ 64 <816000000>;
++			clock-latency-ns = <40000>;
++			opp-microvolt = <1025000 1025000 1275000>;
++			opp-microvolt-L0 = <1025000 1025000 1275000>;
++			opp-microvolt-L1 = <1000000 1000000 1275000>;
++		};
++		opp-1008000000 {
++			opp-hz = /bits/ 64 <1008000000>;
++			clock-latency-ns = <40000>;
++			opp-microvolt = <1075000 1075000 1275000>;
++			opp-microvolt-L0 = <1075000 1075000 1275000>;
++			opp-microvolt-L1 = <1025000 1025000 1275000>;
++		};
++		opp-1104000000 {
++			opp-hz = /bits/ 64 <1104000000>;
++			clock-latency-ns = <40000>;
++			opp-microvolt = <1125000 1125000 1275000>;
++			opp-microvolt-L0 = <1125000 1125000 1275000>;
++			opp-microvolt-L1 = <1075000 1075000 1275000>;
++			status = "disabled";
++		};
++		opp-1200000000 {
++			opp-hz = /bits/ 64 <1200000000>;
++			clock-latency-ns = <40000>;
++			opp-microvolt = <1175000 1175000 1275000>;
++			opp-microvolt-L0 = <1175000 1175000 1275000>;
++			opp-microvolt-L1 = <1125000 1125000 1275000>;
++			status = "disabled";
++		};
++		opp-1296000000 {
++			opp-hz = /bits/ 64 <1296000000>;
++			clock-latency-ns = <40000>;
++			opp-microvolt = <1225000 1225000 1275000>;
++			opp-microvolt-L0 = <1225000 1225000 1275000>;
++			opp-microvolt-L1 = <1175000 1175000 1275000>;
++			status = "disabled";
++		};
++		opp-1392000000 {
++			opp-hz = /bits/ 64 <1392000000>;
++			clock-latency-ns = <40000>;
++			opp-microvolt = <1275000 1275000 1275000>;
++			opp-microvolt-L0 = <1275000 1275000 1275000>;
++			opp-microvolt-L1 = <1225000 1225000 1275000>;
++			status = "disabled";
++		};
++	};
++	
++	/delete-node/ dmc-opp-table;
++
++	dmc_opp_table: dmc-opp-table {
++		compatible = "operating-points-v2";
++
++		opp-330000000 {
++			opp-hz = /bits/ 64 <330000000>;
++			opp-microvolt = <1050000 1000000 1200000>;
++		};
++		opp-534000000 {
++			opp-hz = /bits/ 64 <534000000>;
++			opp-microvolt = <1050000 1000000 1200000>;
++		};
++		opp-660000000 {
++			opp-hz = /bits/ 64 <660000000>;
++			opp-microvolt = <1100000 1000000 1200000>;
++			status = "disabled";
++		};
++		opp-768000000 {
++			opp-hz = /bits/ 64 <768000000>;
++			opp-microvolt = <1125000 1000000 1200000>;
++			status = "disabled";
++		};
++
++	};
++
++	/delete-node/ opp-table2;
++
++	gpu_opp_table: opp-table2 {
++		compatible = "operating-points-v2";
++
++		opp-200000000 {
++			opp-hz = /bits/ 64 <200000000>;
++			opp-microvolt = <1050000 1000000 1200000>;
++		};
++
++		opp-300000000 {
++			opp-hz = /bits/ 64 <300000000>;
++			opp-microvolt = <1050000 1000000 1200000>;
++		};
++		
++		opp-400000000 {
++			opp-hz = /bits/ 64 <400000000>;
++			opp-microvolt = <1075000 1000000 1200000>;
++		};
++		
++		opp-500000000 {
++			opp-hz = /bits/ 64 <500000000>;
++			opp-microvolt = <1125000 1000000 1200000>;
++			status = "disabled";
 +		};
 +	};
 +};
---- a/arch/arm/boot/dts/rockchip/Makefile
-+++ b/arch/arm/boot/dts/rockchip/Makefile
-@@ -20,6 +20,7 @@
- 	rk3228-evb.dtb \
- 	rk3229-evb.dtb \
- 	rk3229-xms6.dtb \
-+	rk322x-box-mxq4kpro_r329q.dtb \
- 	rk3288-evb-act8846.dtb \
- 	rk3288-evb-rk808.dtb \
- 	rk3288-firefly-beta.dtb \
++
++&cpu_thermal {
++	cooling-maps {
++		map0 {
++			trip = <&cpu_alert0>;
++			cooling-device = <&cpu0 THERMAL_NO_LIMIT 2>,
++				<&cpu1 THERMAL_NO_LIMIT 2>,
++				<&cpu2 THERMAL_NO_LIMIT 2>,
++				<&cpu3 THERMAL_NO_LIMIT 2>;
++		};
++
++		map1 {
++			trip = <&cpu_alert1>;
++			cooling-device = <&cpu0 THERMAL_NO_LIMIT 4>,
++				<&cpu1 THERMAL_NO_LIMIT 4>,
++				<&cpu2 THERMAL_NO_LIMIT 4>,
++				<&cpu3 THERMAL_NO_LIMIT 4>;
++		};
++
++		map2 {
++			trip = <&cpu_alert1>;
++			cooling-device =
++			<&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
++		};
++		
++		map3 {
++			trip = <&cpu_alert1>;
++			cooling-device =
++			<&dmc THERMAL_NO_LIMIT 1>;
++		};
++	};
++};

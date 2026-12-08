@@ -28,9 +28,10 @@ cp "${BINARIES_DIR}/rootfs.squashfs" \
 cp "${BINARIES_DIR}/rufomaculata" \
    "${BOOT_DIR}/boot/rufomaculata.update"
 
-# RK3228 MXQ4K Pro R329q device tree
-cp "${BINARIES_DIR}/rk322x-box-mxq4kpro_r329q.dtb" \
-   "${BOOT_DIR}/boot/rk322x-box-mxq4kpro_r329q.dtb"
+# Device trees (all supported boxes)
+for dtb in "${BINARIES_DIR}"/rk322x-box*.dtb; do
+   cp "${dtb}" "${BOOT_DIR}/boot/"
+done
 
 # Extlinux configuration
 cp "${BOARD_DIR}/boot/extlinux.conf" \

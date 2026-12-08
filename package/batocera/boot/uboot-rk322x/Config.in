@@ -1,0 +1,4 @@
+config BR2_PACKAGE_UBOOT_RK322X
+    bool "uboot-rk322x"
+    help
+        U-Boot, DDR init, miniloader and trust image for RK322x TV boxes

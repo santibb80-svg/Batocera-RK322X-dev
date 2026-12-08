@@ -1,0 +1,4 @@
+config BR2_PACKAGE_RK322X_FIRMWARE
+    bool "rk322x-firmware"
+    help
+        Wi-Fi and Bluetooth firmware used by RK322x TV boxes

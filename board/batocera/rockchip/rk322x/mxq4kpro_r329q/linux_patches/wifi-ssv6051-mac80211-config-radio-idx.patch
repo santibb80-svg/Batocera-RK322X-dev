@@ -1,0 +1,13 @@
+wifi: ssv6051: adapt .config callback to mac80211 radio_idx argument
+
+--- a/drivers/net/wireless/ssv6051/smac/dev.c	2026-12-08 11:35:29.476152680 +0100
++++ b/drivers/net/wireless/ssv6051/smac/dev.c	2026-12-08 11:35:29.479923110 +0100
+@@ -2418,7 +2418,7 @@
+ 	return ret;
+ }
+ 
+-static int ssv6200_config(struct ieee80211_hw *hw, u32 changed)
++static int ssv6200_config(struct ieee80211_hw *hw, int radio_idx, u32 changed)
+ {
+ 	struct ssv_softc *sc = hw->priv;
+ 	int ret = 0;

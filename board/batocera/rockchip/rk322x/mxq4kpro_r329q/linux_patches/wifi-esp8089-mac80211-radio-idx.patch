@@ -1,0 +1,22 @@
+wifi: esp8089: adapt mac80211 callbacks to radio_idx argument
+
+--- a/drivers/net/wireless/esp8089/esp_mac80211.c	2026-12-08 11:44:57.594739046 +0100
++++ b/drivers/net/wireless/esp8089/esp_mac80211.c	2026-12-08 11:44:57.599107529 +0100
+@@ -473,7 +473,7 @@
+ 	add_timer(&evif->beacon_timer);
+ }
+ 
+-static int esp_op_config(struct ieee80211_hw *hw, u32 changed)
++static int esp_op_config(struct ieee80211_hw *hw, int radio_idx, u32 changed)
+ {
+ 	//struct ieee80211_conf *conf = &hw->conf;
+ 
+@@ -768,7 +768,7 @@
+ #endif
+ }
+ 
+-static int esp_op_set_rts_threshold(struct ieee80211_hw *hw, u32 value)
++static int esp_op_set_rts_threshold(struct ieee80211_hw *hw, int radio_idx, u32 value)
+ {
+ 	ESP_IEEE80211_DBG(ESP_DBG_TRACE, "%s enter \n", __func__);
+ 

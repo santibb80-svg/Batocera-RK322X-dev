@@ -11,7 +11,7 @@ BR2_TARGET_GENERIC_GETTY_BAUDRATE_115200=y
 
 # Board patches and filesystem overlays
 BR2_GLOBAL_PATCH_DIR="$(BR2_EXTERNAL_BATOCERA_PATH)/board/batocera/patches $(BR2_EXTERNAL_BATOCERA_PATH)/board/batocera/rockchip/patches $(BR2_EXTERNAL_BATOCERA_PATH)/board/batocera/rockchip/rk322x/mxq4kpro_r329q/patches"
-BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_BATOCERA_PATH)/board/batocera/fsoverlay $(BR2_EXTERNAL_BATOCERA_PATH)/board/batocera/rockchip/fsoverlay $(BR2_EXTERNAL_BATOCERA_PATH)/board/batocera/rockchip/rk322x/mxq4kpro_r329q/fsoverlay"
+BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_BATOCERA_PATH)/board/batocera/fsoverlay $(BR2_EXTERNAL_BATOCERA_PATH)/board/batocera/rockchip/fsoverlay $(BR2_EXTERNAL_BATOCERA_PATH)/board/batocera/rockchip/rk322x/fsoverlay"
 
 # Linux headers: use the same source as the kernel
 BR2_KERNEL_HEADERS_AS_KERNEL=y
@@ -29,7 +29,7 @@ BR2_LINUX_KERNEL_NEEDS_HOST_OPENSSL=y
 
 # Device Tree
 BR2_LINUX_KERNEL_DTS_SUPPORT=y
-BR2_LINUX_KERNEL_INTREE_DTS_NAME="rockchip/rk322x-box-mxq4kpro_r329q"
+BR2_LINUX_KERNEL_INTREE_DTS_NAME="rockchip/rk322x-box-mxq4kpro_r329q rockchip/rk322x-box rockchip/rk322x-box-t95d rockchip/rk322x-box-onetv-lite rockchip/rk322x-box-mxq4k rockchip/rk322x-box-mxq4k_r29 rockchip/rk322x-box-mxq4kpro rockchip/rk322x-box-v884k rockchip/rk322x-box-v88mars rockchip/rk322x-box-t95vpro rockchip/rk322x-box-a95xr1 rockchip/rk322x-box-h20"
 
 # Root filesystem
 BR2_TARGET_ROOTFS_SQUASHFS4_ZSTD=y
@@ -42,3 +42,13 @@ BR2_PACKAGE_LIBDRM=y
 BR2_PACKAGE_HOST_DOSFSTOOLS=y
 BR2_PACKAGE_HOST_GENIMAGE=y
 BR2_PACKAGE_HOST_MTOOLS=y
+
+# Bootloader
+BR2_PACKAGE_UBOOT_RK322X=y
+
+# Display: Lima needs the Wayland compositor (same as H3/H5/RK3328)
+BR2_PACKAGE_BATOCERA_WAYLAND_LABWC=y
+BR2_PACKAGE_BATOCERA_SPLASH_MPV=y
+
+# Wi-Fi / Bluetooth
+BR2_PACKAGE_RK322X_FIRMWARE=y
