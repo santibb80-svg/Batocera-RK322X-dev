@@ -1,0 +1,105 @@
+#!/bin/sh
+# Choose the driver for SSV Wi-Fi chips (SDIO id 3030:3030) on RK322x boxes.
+#
+# ssv6051 and ssv6x5x use the same SDIO id, so the driver is chosen by trying.
+# Setting in /userdata/system/batocera.conf:
+#   rk322x.wifi.driver=auto|ssv6x5x|ssv6051      (default: auto)
+#
+# Usage: rk322x-wifi-detect [start|status]
+
+BATOCONF=${BATOCONF:-/userdata/system/batocera.conf}
+SYSFS=${SYSFS:-/sys}
+STATE=${STATE:-/userdata/system/.rk322x-wifi-driver}
+LOG=${LOG:-/var/log/rk322x-wifi.log}
+WAIT=${WAIT:-10}        # seconds to wait for the interface after loading
+SETTINGS=${SETTINGS:-/usr/bin/batocera-settings-get}
+
+log() { echo "$(date -u '+%F %T') $*" >> "$LOG"; }
+
+# directory of the SSV SDIO function; fails if the box has another chip
+find_sdio() {
+    for d in "$SYSFS"/bus/sdio/devices/*; do
+        [ -e "$d/vendor" ] || continue
+        if [ "$(cat "$d/vendor")" = "0x3030" ] && [ "$(cat "$d/device")" = "0x3030" ]; then
+            echo "$d"
+            return 0
+        fi
+    done
+    return 1
+}
+
+# true when a network interface is registered on that SDIO function
+has_netdev() {
+    for n in "$1"/net/*; do
+        [ -e "$n" ] && return 0
+    done
+    return 1
+}
+
+try_driver() {
+    drv=$1
+    log "loading $drv"
+    modprobe "$drv" >> "$LOG" 2>&1 || { log "$drv: modprobe failed"; return 1; }
+    i=0
+    while [ "$i" -lt $((WAIT * 2)) ]; do
+        has_netdev "$2" && { log "$drv: interface is up"; return 0; }
+        sleep 0.5
+        i=$((i + 1))
+    done
+    log "$drv: no interface, unloading"
+    modprobe -r "$drv" >> "$LOG" 2>&1
+    return 1
+}
+
+start() {
+    dev=""
+    i=0
+    # the MMC core scans the SDIO bus early, but it can take a few seconds
+    while [ "$i" -lt 20 ]; do
+        dev=$(find_sdio) && break
+        sleep 0.5
+        i=$((i + 1))
+    done
+    if [ -z "$dev" ]; then
+        log "no SSV SDIO device found, nothing to do"
+        exit 0
+    fi
+    log "SSV SDIO device: $dev"
+
+    choice=$("$SETTINGS" -f "$BATOCONF" rk322x.wifi.driver 2>/dev/null)
+    case "$choice" in
+        ssv6x5x|ssv6051)
+            order=$choice
+            ;;
+        *)
+            choice=auto
+            case "$(cat "$STATE" 2>/dev/null)" in
+                ssv6051) order="ssv6051 ssv6x5x" ;;
+                *)       order="ssv6x5x ssv6051" ;;
+            esac
+            ;;
+    esac
+
+    for drv in $order; do
+        if try_driver "$drv" "$dev"; then
+            [ "$choice" = auto ] && echo "$drv" > "$STATE"
+            exit 0
+        fi
+    done
+    log "no driver worked for this chip"
+    exit 1
+}
+
+status() {
+    dev=$(find_sdio) || { echo "no SSV SDIO device"; exit 0; }
+    echo "device: $dev"
+    lsmod | grep -E '^(ssv6x5x|ssv6051) ' || echo "no ssv driver loaded"
+    ls "$dev"/net 2>/dev/null
+    tail -n 20 "$LOG" 2>/dev/null
+}
+
+case "$1" in
+    start|"") start ;;
+    status)   status ;;
+    *) echo "usage: $0 [start|status]" >&2; exit 1 ;;
+esac

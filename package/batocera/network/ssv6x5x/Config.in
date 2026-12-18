@@ -1,0 +1,12 @@
+config BR2_PACKAGE_SSV6X5X
+	bool "ssv6x5x"
+	depends on BR2_LINUX_KERNEL
+	help
+	  Driver and firmware for the iComm-Semi SSV6X5X (SV6256P and
+	  similar) SDIO Wi-Fi chips found in many TV boxes.
+
+	  Out-of-tree port to Linux 6.x by cdhigh.
+	  Same SDIO id as the older SSV6051, which is built into the
+	  kernel; rk322x-wifi-detect picks the one that works.
+
+	  https://github.com/cdhigh/armbian_sv6256p

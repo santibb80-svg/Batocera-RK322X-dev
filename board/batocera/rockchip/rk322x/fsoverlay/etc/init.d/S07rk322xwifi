@@ -1,0 +1,13 @@
+#!/bin/sh
+# SSV Wi-Fi chips: load ssv6x5x or ssv6051 before connman (S08connman)
+
+case "$1" in
+    start)
+        # in the background: waiting for the chip must not delay boot
+        /usr/bin/rk322x-wifi-detect start &
+        ;;
+    stop)
+        modprobe -r ssv6x5x ssv6051 2>/dev/null
+        ;;
+esac
+exit 0

@@ -21,6 +21,9 @@ define RK322X_FIRMWARE_INSTALL_TARGET_CMDS
     cp $(@D)/firmware/wifi/brcmfmac43342-sdio.bin $(@D)/firmware/wifi/brcmfmac43342-sdio.txt \
        $(RK322X_FIRMWARE_DIR)/brcm/
     cp $(@D)/firmware/bluetooth/rtl8723cs_xx_*.bin $(RK322X_FIRMWARE_DIR)/rtl_bt/
+    # /data only exists on Android: keep the generated MAC in /userdata
+    $(SED) 's|^mac_output_path[[:space:]]*=.*|mac_output_path = /userdata/system/ssv-wifi-mac|' \
+        $(RK322X_FIRMWARE_DIR)/ssv6051-wifi.cfg
 endef
 
 $(eval $(generic-package))
