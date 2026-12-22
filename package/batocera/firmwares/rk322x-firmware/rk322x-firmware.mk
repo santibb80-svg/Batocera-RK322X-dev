@@ -16,8 +16,12 @@ RK322X_FIRMWARE_DIR = $(TARGET_DIR)/lib/firmware
 
 define RK322X_FIRMWARE_INSTALL_TARGET_CMDS
     mkdir -p $(RK322X_FIRMWARE_DIR)/rtl_bt $(RK322X_FIRMWARE_DIR)/brcm
-    cp $(@D)/firmware/wifi/ssv6051-sw.bin $(@D)/firmware/wifi/ssv6051-wifi.cfg \
-       $(@D)/firmware/wifi/eagle_fw_*_v19.bin $(RK322X_FIRMWARE_DIR)/
+    cp $(@D)/firmware/wifi/ssv6051-sw.bin $(@D)/firmware/wifi/eagle_fw_*_v19.bin \
+       $(RK322X_FIRMWARE_DIR)/
+    # cfg de Armbian (firmware_path=/lib/firmware/, p2p desactivado) en lugar del de
+    # rkbin, que apunta a /vendor/etc/firmware (Android) y deja P2P activo
+    $(INSTALL) -D -m 0644 $(RK322X_FIRMWARE_PKGDIR)/ssv6051-wifi.cfg \
+        $(RK322X_FIRMWARE_DIR)/ssv6051-wifi.cfg
     cp $(@D)/firmware/wifi/brcmfmac43342-sdio.bin $(@D)/firmware/wifi/brcmfmac43342-sdio.txt \
        $(RK322X_FIRMWARE_DIR)/brcm/
     cp $(@D)/firmware/bluetooth/rtl8723cs_xx_*.bin $(RK322X_FIRMWARE_DIR)/rtl_bt/
