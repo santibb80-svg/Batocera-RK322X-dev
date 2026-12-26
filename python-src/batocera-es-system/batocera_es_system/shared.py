@@ -191,7 +191,8 @@ class Defaults:
     def for_defaults(cls, defaults: Path, arch_defaults: Path, /) -> Self:
         return cls(
             safe_load_yaml(defaults, dict[str, DefaultDict]) or {},
-            safe_load_yaml(arch_defaults, dict[str, DefaultDict] | None) or {},
+            (safe_load_yaml(arch_defaults, dict[str, DefaultDict] | None) or {})
+            if arch_defaults.is_file() else {},
         )
 
     @classmethod
